@@ -9,6 +9,7 @@ from rest_framework.exceptions import ValidationError
 
 
 from tct.courses.models import Course
+from tct.file_service import FileService
 from tct.student.models import Student
 from tct.teacher.models import Teacher
 import pandas as pd
@@ -19,19 +20,6 @@ class AbstractCourseService(ABC):
 
    def create_course(self, params: dict):
        raise NotImplementedError
-
-
-   def read_file(self, file):
-       raise NotImplementedError
-
-
-   def validate_columns(self, df):
-       raise NotImplementedError
-
-
-   def clean_dataframe(self, df):
-       raise NotImplementedError
-
 
    def preview_data(self, file):
        raise NotImplementedError
@@ -48,10 +36,7 @@ class AbstractCourseService(ABC):
    def generate_error_file(self, errors):
        raise NotImplementedError
 
-
-
-
-class CourseService(AbstractCourseService):
+class CourseService(AbstractCourseService, FileService):
 
 
    REQUIRED_COLUMNS = [
@@ -71,24 +56,6 @@ class CourseService(AbstractCourseService):
 
 
        return Course.objects.create(**params)
-
-
-   def read_file(self, file):
-       if file.name.endswith(".csv"):
-           return pd.read_csv(file)
-
-
-       if file.name.endswith(".xlsx"):
-           return pd.read_excel(file)
-       raise ValidationError("Only CSV or XLSX files are supported")
-
-
-   def validate_columns(self, df):
-       missing = set(self.REQUIRED_COLUMNS) - set(df.columns)
-       if missing:
-           raise ValidationError(
-               f"Missing columns: {list(missing)}"
-           )
 
 
    def clean_dataframe(self, df):
@@ -116,9 +83,10 @@ class CourseService(AbstractCourseService):
 
 
    def import_courses(self, file):
-       df = self.read_file(file)
-       self.validate_columns(df)
-       df = self.clean_dataframe(df)
+       file_service = FileService()
+       df = file_service.read_file(file)
+       file_service.validate_columns(df)
+       df = file_service.clean_dataframe(df)
 
 
        df = df.dropna(how="all")
