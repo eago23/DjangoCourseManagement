@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404
 
 from tct.courses.models import Course
 from tct.student.views import Student
-from tct.courses.serializers import CourseReadSerializer, CourseUpdateSerializer, CourseCreateSerializer
+from tct.courses.serializers.course import CourseReadSerializer, CourseUpdateSerializer, CourseCreateSerializer
 from tct.pagination import TCTPagination
 from tct.utils import enroll_student
 from tct.utils import unenroll_student
